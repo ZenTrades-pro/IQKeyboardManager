@@ -591,16 +591,9 @@ private extension IQKeyboardManager {
             } else {
                 scrollView.contentOffset = newContentOffset
             }
-        }, completion: {
-
-            if scrollView is UITableView || scrollView is UICollectionView {
-                // Skip reloading input views during interactive navigation gesture to prevent toolbar flash (Issue #2102)
-                if self.activeConfiguration.rootConfiguration?.isInteractiveGestureActive == false {
-                    // This will update the next/previous states
-                    textInputView.reloadInputViews()
-                }
-            }
         })
+        // Do not call `textInputView.reloadInputViews()` when this finishes. The reload posts another keyboard
+        // change, which adjusts the position and reloads again, freezing the main thread for seconds (iOS 27).
     }
 
     func adjustScrollViewContentInset(lastScrollViewConfiguration: IQScrollViewConfiguration,
